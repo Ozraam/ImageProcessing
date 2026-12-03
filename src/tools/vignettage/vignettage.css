@@ -1,0 +1,9 @@
+/* Motif propre à cet outil : la lumière inactinique d'une chambre noire.
+   Importé par la page et par la vignette de l'accueil. */
+.vignettage-chambre {
+  background-color: #2b1713;
+  background-image: radial-gradient(ellipse at 50% 35%, rgba(196, 72, 44, 0.32), transparent 70%);
+}
+.dark .vignettage-chambre {
+  background-color: #1d0f0c;
+}
