@@ -1,0 +1,17 @@
+/* Motif propre à cet outil : une planche contact sombre, bordée de perforations de pellicule.
+   Importé par la page et par la vignette de l'accueil. */
+.filtres-planche {
+  background-color: #2a2422;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 0 10px, transparent 10px 22px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 0 10px, transparent 10px 22px);
+  background-size: 22px 8px, 22px 8px;
+  background-position: 6px 8px, 6px calc(100% - 8px);
+  background-repeat: repeat-x;
+}
+.dark .filtres-planche {
+  background-color: #1d1817;
+}
+.filtres-paysage {
+  background: linear-gradient(180deg, #6fa0d8 0%, #f3cf8f 52%, #6f9a4a 53%, #35552a 100%);
+}

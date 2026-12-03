@@ -1,0 +1,14 @@
+/* Motif propre à cet outil : une mire de mise au point sur fond ardoise.
+   Importé par la page et par la vignette de l'accueil. */
+.nettete-mire {
+  background-color: #262b24;
+  background-image:
+    repeating-radial-gradient(circle at 50% 50%, rgba(180, 220, 120, 0.06) 0 1px, transparent 1px 28px),
+    linear-gradient(rgba(180, 220, 120, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(180, 220, 120, 0.05) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+  background-position: center, center, center;
+}
+.dark .nettete-mire {
+  background-color: #1a1e19;
+}

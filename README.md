@@ -7,6 +7,15 @@ Utilitaires de traitement d'image réunis sur une même page :
   réduction par paliers et mode « pixels nets » pour le pixel art ;
 - **Convertir & compresser** : PNG, JPEG, WebP (AVIF si le navigateur le permet), qualité avec poids recalculé
   en direct, comparaison avant/après avec loupe, métadonnées retirées ;
+- **Marges & fond** : marges uniformes ou par côté, ou format cible (1:1, 4:5, 16:9…) ; fond transparent, uni,
+  dégradé ou image floutée ; recentrage d'un PNG détouré sur son sujet ; coins arrondis ;
+- **Réglages** : exposition, luminosité, contraste, hautes lumières et ombres, saturation, vibrance,
+  température, teinte, niveaux avec histogramme et bouton « Auto » ;
+- **Filtres** : noir et blanc, sépia, chaud, froid, délavé, contrasté, vintage, avec vignettes et intensité ;
+- **Netteté & flou** : accentuation (rayon, force, seuil) avec loupe à 100 %, flou global ou flou d'objectif
+  autour d'un cercle ou d'une bande placés sur l'aperçu ;
+- **Vignettage & grain** : bords assombris ou éclaircis au centre déplaçable, grain mono ou coloré,
+  de même allure à l'aperçu et à l'export ;
 - **Découpe papier** : un PNG détouré posé sur du papier froissé découpé aux ciseaux, avec son ombre.
 
 Tout le traitement se fait dans le navigateur : aucune image n'est envoyée au serveur.
@@ -106,7 +115,10 @@ Un calcul lourd a intérêt à tourner dans un Web Worker pour ne pas figer la p
 voir `src/tools/decoupe-papier/` (`worker.ts` pour le calcul, `renderer.ts` côté page, avec repli
 sur le thread principal quand le navigateur ne connaît pas `OffscreenCanvas`). Pour un calcul simple
 « une demande → un fichier », `src/lib/task-worker.ts` fait tout cela en quelques lignes : voir
-`src/tools/redimensionner/` ou `src/tools/convertir/`.
+`src/tools/redimensionner/` ou `src/tools/convertir/`. Pour un outil qui transforme l'image pixel par pixel,
+`src/lib/pixel-task.ts`, `usePixelPreview` et `<PixelStage>` donnent l'aperçu réduit calculé en arrière-plan,
+l'export pleine taille et le bouton avant/après : l'outil n'écrit que sa fonction de calcul (voir
+`src/tools/vignettage/`).
 
 Ce qui reste propre à l'outil : sa couleur d'accent (appliquée à tous les boutons, curseurs et
 interrupteurs de sa page), le motif de sa zone d'aperçu et ses interactions.
