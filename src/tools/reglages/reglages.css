@@ -1,0 +1,17 @@
+/* Motif propre à cet outil : un gris neutre de charte photo (gris 18 %),
+   pour juger les couleurs sans être influencé par le fond.
+   Importé par la page et par la vignette de l'accueil. */
+.reglages-gris {
+  background-color: #7c7f80;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dark .reglages-gris {
+  background-color: #4a4d4e;
+}
+/* image commune aux vignettes de l'accueil */
+.reglages-paysage {
+  background: linear-gradient(180deg, #7fa6cf 0%, #e9d6a8 52%, #6f8f4c 53%, #3f5a2c 100%);
+}
