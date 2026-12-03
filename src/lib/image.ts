@@ -68,3 +68,20 @@ export function formatBytes(n: number) {
 export function formatType(type: string) {
   return (type.split('/')[1] || 'image').toUpperCase().replace('JPEG', 'JPG')
 }
+
+export interface OutputFormat {
+  type: string
+  ext: string
+  label: string
+  quality?: number
+}
+
+/**
+ * Format du résultat : celui de la source quand c'est un JPEG ou un WebP,
+ * sinon PNG (sans perte). `needsAlpha` impose un format qui garde la transparence.
+ */
+export function keepFormat(sourceType: string | undefined, needsAlpha = false): OutputFormat {
+  if (sourceType === 'image/webp') return { type: sourceType, ext: 'webp', label: 'WebP', quality: 0.92 }
+  if (sourceType === 'image/jpeg' && !needsAlpha) return { type: sourceType, ext: 'jpg', label: 'JPEG', quality: 0.92 }
+  return { type: 'image/png', ext: 'png', label: 'PNG' }
+}
