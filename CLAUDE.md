@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Atelier d'image : site Vue 3 qui rassemble des utilitaires de traitement d'image (Recadrer & pivoter, Redimensionner, Convertir & compresser, Découpe papier ; les suivants sont décrits dans les issues GitHub).
+Atelier d'image : site Vue 3 qui rassemble des utilitaires de traitement d'image (Recadrer & pivoter, Redimensionner, Convertir & compresser, Marges & fond, Réglages, Filtres, Netteté & flou, Vignettage & grain, Découpe papier ; les suivants sont décrits dans les issues GitHub).
 Tout le traitement se fait dans le navigateur ; aucune image n'est envoyée à un serveur.
 
 ## Commandes
@@ -28,10 +28,13 @@ Polices auto-hébergées via `@fontsource` : ne pas réintroduire Google Fonts (
 src/
   components/ui/      composants shadcn-vue (modifiables)
   components/shell/   AppHeader, CurrentImageChip, ImageDropzone, ToolCard
-  components/tool/    gabarit commun : ToolLayout, ToolSection, ToolSlider, ToolStage, ToolExport
-  composables/        useToolSettings (réglages par outil, sessionStorage), useImagePicker
+  components/tool/    gabarit commun : ToolLayout, ToolSection, ToolSlider, ToolStage, ToolExport, PixelStage
+  composables/        useToolSettings (réglages par outil, sessionStorage), useImagePicker, usePixelPreview
   lib/canvas.ts       canvas page/worker (newCanvas, encodeCanvas, lastBitmap)
   lib/task-worker.ts  serveTasks (worker) + TaskClient (page, repli, « dernière demande seulement »)
+  lib/pixel-task.ts   outils « pixel » : même calcul pour l'aperçu réduit, la loupe 100 % et l'export
+  lib/pixels.ts       flou gaussien (RGBA prémultiplié), bruit reproductible ; lib/adjust.ts : Réglages/Filtres
+  lib/samples.ts      images d'exemple dessinées (photo de campagne, tasse détourée)
   stores/image.ts     image en cours + images de la session
   tools/<id>/         un dossier par utilitaire, découvert automatiquement
   tools/registry.ts   import.meta.glob('./*/tool.ts') → accueil, menu, routes
@@ -56,6 +59,11 @@ Rien d'autre à modifier : la carte, le menu et la route `/outils/<id>` sont gé
   (`render.ts` pur et compatible OffscreenCanvas, `worker.ts`, `protocol.ts`, `renderer.ts` avec repli sur la page),
   ou, pour une demande qui produit un fichier, avec `lib/task-worker.ts` (modèle : `tools/redimensionner/`).
   Le `new Worker(new URL('./worker.ts', import.meta.url), …)` doit rester écrit dans l'outil pour que Vite le trouve.
+- Outil « pixel » (le plus simple) : `render.ts` exporte `process(src, params, frame)` → canvas, `worker.ts` appelle
+  `servePixelTasks(process)`, la page fait `pixelClient(...)` + `usePixelPreview(...)` + `<PixelStage>`
+  (modèle : `tools/vignettage/`). Tout ce qui est en pixels de l'image (rayon, grain, marge) se multiplie par
+  `frame.scale` ; une position se calcule avec `frame.ox/oy` pour rester juste dans la loupe.
+  Les paramètres doivent être des `type` (pas des `interface`) pour passer dans `useToolSettings`.
 
 ## Règles du produit (décidées avec l'utilisateur)
 
