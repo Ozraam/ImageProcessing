@@ -1,0 +1,15 @@
+/* Motif propre à cet outil : un plan de travail à petits carreaux (grille d'icônes).
+   Importé par la page et par la vignette de l'accueil. */
+.icones-grille {
+  --ic-bg: #eef5f3;
+  --ic-line: rgba(15, 118, 110, 0.09);
+  background-color: var(--ic-bg);
+  background-image:
+    linear-gradient(var(--ic-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ic-line) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.dark .icones-grille {
+  --ic-bg: #14221f;
+  --ic-line: rgba(94, 234, 212, 0.07);
+}

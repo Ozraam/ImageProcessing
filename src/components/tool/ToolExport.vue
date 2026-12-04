@@ -22,14 +22,19 @@ import type { ToolDefinition } from '@/tools/types'
  * puis choisir l'outil suivant (ou revenir à l'accueil).
  * Le slot par défaut accueille les options propres à l'outil (taille d'export…).
  */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   tool: ToolDefinition
   filename: string
   /** Produit le résultat final en pleine résolution */
   render: () => Promise<Blob>
   downloadLabel?: string
   disabled?: boolean
-}>()
+  /**
+   * Faux quand le résultat n'est pas une image (ZIP, fichier texte…) :
+   * le bouton « Continuer avec ce résultat » est alors masqué.
+   */
+  continuable?: boolean
+}>(), { continuable: true })
 
 const store = useImageStore()
 const router = useRouter()
@@ -54,7 +59,7 @@ async function download() {
   const blob = await produce()
   if (!blob) return
   downloadBlob(blob, props.filename)
-  toast.success('Image téléchargée')
+  toast.success(props.continuable ? 'Image téléchargée' : 'Fichier téléchargé')
 }
 
 async function continueTo(path: string) {
@@ -71,7 +76,7 @@ async function continueTo(path: string) {
   <Button size="lg" class="w-full font-semibold" :disabled="disabled || busy" @click="download">
     <Download /> {{ busy ? 'Rendu en haute résolution…' : (downloadLabel ?? 'Télécharger le PNG') }}
   </Button>
-  <DropdownMenu>
+  <DropdownMenu v-if="continuable">
     <DropdownMenuTrigger as-child>
       <Button variant="outline" class="w-full" :disabled="disabled || busy">
         Continuer avec ce résultat <ChevronDown />
