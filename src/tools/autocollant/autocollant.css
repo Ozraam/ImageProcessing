@@ -1,0 +1,14 @@
+/* Motif propre à cet outil : une planche de stickers (papier siliconé à pois).
+   Importé par la page et par la vignette de l'accueil. */
+.autocollant-planche {
+  --ac-bg: #f3efe8;
+  --ac-dot: #dcd3c4;
+  background-color: var(--ac-bg);
+  background-image: radial-gradient(var(--ac-dot) 1.4px, transparent 1.6px);
+  background-size: 18px 18px;
+  background-position: 9px 9px;
+}
+.dark .autocollant-planche {
+  --ac-bg: #26221d;
+  --ac-dot: #3a342b;
+}
