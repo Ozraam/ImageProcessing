@@ -1,0 +1,14 @@
+/* Motif propre à cet outil : une table lumineuse bleutée quadrillée */
+.texte-table {
+  --tx-bg: #e8eef5;
+  --tx-line: rgba(31, 95, 168, 0.1);
+  background-color: var(--tx-bg);
+  background-image:
+    linear-gradient(var(--tx-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tx-line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.dark .texte-table {
+  --tx-bg: #172230;
+  --tx-line: rgba(127, 178, 236, 0.08);
+}

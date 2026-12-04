@@ -82,7 +82,7 @@ export const useImageStore = defineStore('image', () => {
     }
   }
 
-  async function add(blob: Blob, name: string, origin: string) {
+  async function add(blob: Blob, name: string, origin: string, makeCurrent = true) {
     const info = await analyzeImage(blob) // lève une erreur si ce n'est pas une image
     const img: SessionImage = {
       id: crypto.randomUUID(),
@@ -96,13 +96,16 @@ export const useImageStore = defineStore('image', () => {
     const kept = [img, ...images.value]
     for (const old of kept.splice(MAX_IMAGES)) URL.revokeObjectURL(old.url)
     images.value = kept
-    currentId.value = img.id
+    if (makeCurrent || !kept.some(i => i.id === currentId.value)) currentId.value = img.id
     await persist()
     return img
   }
 
-  /** Importe un fichier choisi par l'utilisateur et en fait l'image en cours. */
-  const importFile = (file: File) => add(file, file.name, 'import')
+  /**
+   * Importe un fichier choisi par l'utilisateur et en fait l'image en cours
+   * (`makeCurrent = false` : l'ajoute seulement aux images de la session, par exemple un logo).
+   */
+  const importFile = (file: File, makeCurrent = true) => add(file, file.name, 'import', makeCurrent)
 
   /** Un outil remplace l'image en cours par son résultat. */
   const useResult = (blob: Blob, name: string, toolId: string) => add(blob, name, toolId)
