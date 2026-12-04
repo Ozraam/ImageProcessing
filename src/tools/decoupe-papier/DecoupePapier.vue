@@ -34,6 +34,14 @@ const params = computed<DecoupeParams>(() => {
 const renderer = new DecoupeRenderer()
 
 /* ---------- image source et fond ---------- */
+// déclaré avant le watch immédiat ci-dessous, qui l'utilise
+const lastFull = shallowRef<PreviewResult['image'] | null>(null)
+
+function setLastFull(img: PreviewResult['image'] | null) {
+  if (lastFull.value && 'close' in lastFull.value) lastFull.value.close()
+  lastFull.value = img
+}
+
 const crop = ref<Crop | null>(null)
 const cropMode = ref(false)
 const hasBg = ref(false)
@@ -74,12 +82,6 @@ async function useSample() {
 const view = ref<HTMLCanvasElement | null>(null)
 const busy = ref(false)
 const timing = ref('')
-const lastFull = shallowRef<PreviewResult['image'] | null>(null)
-
-function setLastFull(img: PreviewResult['image'] | null) {
-  if (lastFull.value && 'close' in lastFull.value) lastFull.value.close()
-  lastFull.value = img
-}
 
 const ratioVal = computed(() => (settings.value.ratio === 'free' ? 0 : parseFloat(settings.value.ratio)))
 
