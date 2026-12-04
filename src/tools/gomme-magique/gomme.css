@@ -1,0 +1,16 @@
+/* Motif propre à cet outil : un damier lavande, pour voir les zones effacées.
+   Importé par la page et par la vignette de l'accueil. */
+.gomme-damier {
+  --gm-a: #faf7fd;
+  --gm-b: #ebe1f5;
+  background-color: var(--gm-a);
+  background-image:
+    linear-gradient(45deg, var(--gm-b) 25%, transparent 25%, transparent 75%, var(--gm-b) 75%),
+    linear-gradient(45deg, var(--gm-b) 25%, transparent 25%, transparent 75%, var(--gm-b) 75%);
+  background-size: 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+.dark .gomme-damier {
+  --gm-a: #221d29;
+  --gm-b: #2d2636;
+}

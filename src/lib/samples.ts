@@ -169,3 +169,31 @@ export async function sampleFile(c: HTMLCanvasElement, name: string, type: 'imag
   const blob = await canvasToBlob(c, type, type === 'image/jpeg' ? 0.92 : undefined)
   return new File([blob], name, { type })
 }
+
+/**
+ * La tasse photographiée sur un fond de studio uni, légèrement dégradé :
+ * de quoi essayer la Gomme magique (tolérance, défrangeage).
+ */
+export function drawSampleStudio(): HTMLCanvasElement {
+  const W = 1200, H = 900
+  const c = createCanvas(W, H)
+  const x = c.getContext('2d')!
+  const bg = x.createRadialGradient(W * 0.45, H * 0.4, 50, W * 0.5, H * 0.5, W * 0.75)
+  bg.addColorStop(0, '#d0e4ec')
+  bg.addColorStop(1, '#b9d4e0')
+  x.fillStyle = bg
+  x.fillRect(0, 0, W, H)
+  // léger bruit de capteur, pour que la tolérance serve à quelque chose
+  const d = x.getImageData(0, 0, W, H)
+  const r = rand(11)
+  for (let i = 0; i < d.data.length; i += 4) {
+    const n = (r() - 0.5) * 10
+    d.data[i] += n
+    d.data[i + 1] += n
+    d.data[i + 2] += n
+  }
+  x.putImageData(d, 0, 0)
+  const cup = drawSampleCutout()
+  x.drawImage(cup, 120, 260, 600, 540, 300, 190, 600, 540)
+  return c
+}
