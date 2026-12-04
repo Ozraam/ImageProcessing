@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Atelier d'image : site Vue 3 qui rassemble des utilitaires de traitement d'image (Recadrer & pivoter, Redimensionner, Convertir & compresser, Marges & fond, Réglages, Filtres, Netteté & flou, Vignettage & grain, Découpe papier ; les suivants sont décrits dans les issues GitHub).
+Atelier d'image : site Vue 3 qui rassemble des utilitaires de traitement d'image (Recadrer & pivoter, Redimensionner, Convertir & compresser, Marges & fond, Réglages, Filtres, Netteté & flou, Vignettage & grain, Gomme magique, Découpe papier, Autocollant, Texte & filigrane, Favicon & icônes, Pipette & histogramme ; les suivants sont décrits dans les issues GitHub).
 Tout le traitement se fait dans le navigateur ; aucune image n'est envoyée à un serveur.
 
 ## Commandes
@@ -19,7 +19,8 @@ Il n'y a pas de suite de tests : `npm run build` doit passer sans erreur, puis v
 ## Pile
 
 Vue 3 (`<script setup>`, TypeScript strict), Vite 7, Tailwind CSS v4 (`@tailwindcss/vite`, pas de tailwind.config),
-shadcn-vue (style new-york, Reka UI), vue-router (mode history), Pinia, idb-keyval, lucide-vue-next, vue-sonner.
+shadcn-vue (style new-york, Reka UI), vue-router (mode history), Pinia, idb-keyval, lucide-vue-next, vue-sonner,
+fflate (ZIP des icônes).
 Polices auto-hébergées via `@fontsource` : ne pas réintroduire Google Fonts (le site doit marcher hors ligne).
 
 ## Organisation
@@ -28,12 +29,13 @@ Polices auto-hébergées via `@fontsource` : ne pas réintroduire Google Fonts (
 src/
   components/ui/      composants shadcn-vue (modifiables)
   components/shell/   AppHeader, CurrentImageChip, ImageDropzone, ToolCard
-  components/tool/    gabarit commun : ToolLayout, ToolSection, ToolSlider, ToolStage, ToolExport, PixelStage
+  components/tool/    gabarit commun : ToolLayout, ToolSection, ToolSlider, ToolColor, ToolStage, ToolExport, PixelStage
   composables/        useToolSettings (réglages par outil, sessionStorage), useImagePicker, usePixelPreview
   lib/canvas.ts       canvas page/worker (newCanvas, encodeCanvas, lastBitmap)
   lib/task-worker.ts  serveTasks (worker) + TaskClient (page, repli, « dernière demande seulement »)
   lib/pixel-task.ts   outils « pixel » : même calcul pour l'aperçu réduit, la loupe 100 % et l'export
   lib/pixels.ts       flou gaussien (RGBA prémultiplié), bruit reproductible ; lib/adjust.ts : Réglages/Filtres
+  lib/mask.ts         champ de distance (EDT), flou d'alpha, trous bouchés : Découpe papier, Autocollant
   lib/samples.ts      images d'exemple dessinées (photo de campagne, tasse détourée)
   stores/image.ts     image en cours + images de la session
   tools/<id>/         un dossier par utilitaire, découvert automatiquement
@@ -52,6 +54,10 @@ Rien d'autre à modifier : la carte, le menu et la route `/outils/<id>` sont gé
 - Réglages : `useToolSettings('<id>', defaults)` ; ils survivent à la navigation et au F5.
 - Image : `useImageStore().current` (`blob`, `url`, `width`, `height`, `hasAlpha`). Un outil ne la modifie pas
   directement : `ToolExport` appelle `store.useResult(...)` quand l'utilisateur choisit « Continuer avec ce résultat ».
+- Résultat qui n'est pas une image (ZIP…) : `<ToolExport :continuable="false">` masque « Continuer avec ce résultat ».
+  Outil sans export (Pipette & histogramme) : pas de slot `#export`.
+- Image annexe (logo du Texte & filigrane) : `store.importFile(file, false)` l'ajoute aux images de la session
+  sans changer l'image en cours.
 - Identité : `accent.light/dark` dans `tool.ts` remplace `--primary`/`--ring` dans toute la page (classe `.tool-scope`),
   donc les composants shadcn prennent la couleur de l'outil sans rien faire. Le motif d'aperçu passe par `class` sur
   `<ToolStage>` (le vert « tapis de coupe » est propre à la Découpe ; le thème global reste neutre).
@@ -93,4 +99,7 @@ Rien d'autre à modifier : la carte, le menu et la route `/outils/<id>` sont gé
 - `ToolStage` applique `class` à son cadre intérieur ; les styles `scoped` du parent ne l'atteignent pas, d'où le
   `<style>` non scopé avec un nom de classe préfixé par l'outil (ex. `.decoupe-mat`).
 - nginx doit renvoyer `index.html` pour les routes `/outils/...` (`try_files` dans `nginx.conf`).
+- Les polices du document n'existent pas dans un worker : le texte se dessine sur la page, après
+  `document.fonts.load(...)` (voir `tools/texte/render.ts`). Les polices propres à un outil sont importées
+  dans un CSS de l'outil (pas dans `globals.css`) pour ne pas alourdir l'accueil.
 - Docker n'est pas disponible dans le conteneur de développement : l'image ne peut pas y être testée.

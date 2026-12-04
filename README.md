@@ -16,7 +16,16 @@ Utilitaires de traitement d'image réunis sur une même page :
   autour d'un cercle ou d'une bande placés sur l'aperçu ;
 - **Vignettage & grain** : bords assombris ou éclaircis au centre déplaçable, grain mono ou coloré,
   de même allure à l'aperçu et à l'export ;
-- **Découpe papier** : un PNG détouré posé sur du papier froissé découpé aux ciseaux, avec son ombre.
+- **Gomme magique** : un clic sur le fond le rend transparent (zone touchée ou toute la couleur), avec tolérance,
+  adoucissement, défrangeage et annuler / rétablir ;
+- **Découpe papier** : un PNG détouré posé sur du papier froissé découpé aux ciseaux, avec son ombre ;
+- **Autocollant** : un PNG détouré transformé en sticker, avec contour épais, reflet vinyle, ombre et coin décollé ;
+- **Texte & filigrane** : titre déplaçable (polices incluses, contour, ombre, rotation), filigrane répété en
+  diagonale, logo dans un coin ;
+- **Favicon & icônes** : favicon.ico, icônes Apple, Android et PWA (dont « maskable »), manifeste et code HTML,
+  dans un ZIP ;
+- **Pipette & histogramme** : couleur sous le curseur avec loupe, couleurs relevées en HEX / RVB / TSL,
+  histogramme, dimensions, poids, transparence, nombre de couleurs.
 
 Tout le traitement se fait dans le navigateur : aucune image n'est envoyée au serveur.
 L'image importée est conservée d'une page à l'autre, et après un rafraîchissement, tant que l'onglet reste ouvert.
@@ -119,6 +128,10 @@ sur le thread principal quand le navigateur ne connaît pas `OffscreenCanvas`). 
 `src/lib/pixel-task.ts`, `usePixelPreview` et `<PixelStage>` donnent l'aperçu réduit calculé en arrière-plan,
 l'export pleine taille et le bouton avant/après : l'outil n'écrit que sa fonction de calcul (voir
 `src/tools/vignettage/`).
+
+Un outil dont le résultat n'est pas une image (un ZIP, par exemple) passe `:continuable="false"` à `ToolExport`
+pour masquer « Continuer avec ce résultat » ; un outil qui n'exporte rien (Pipette & histogramme) omet le slot
+`#export`.
 
 Ce qui reste propre à l'outil : sa couleur d'accent (appliquée à tous les boutons, curseurs et
 interrupteurs de sa page), le motif de sa zone d'aperçu et ses interactions.
